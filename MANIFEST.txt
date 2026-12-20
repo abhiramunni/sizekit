@@ -1,0 +1,9 @@
+SizeKit file manifest
+index.html            the whole app (single file)
+sizekit-hero.webp     AI-generated tailor-shop hero photo
+sizekit-flatlay.webp  AI-generated folded-clothes flat-lay
+README.md             project readme
+qa-test.js            headless jsdom QA suite (52 assertions)
+favicon.svg  404.html  robots.txt  sitemap.xml  LICENSE  .nojekyll  .gitignore
+SIZE-CHARTS.md  MEASURING.md  RING-GUIDE.md  KIDS-SIZES.md
+CHANGELOG.md  CONTRIBUTING.md  PRIVACY.md
