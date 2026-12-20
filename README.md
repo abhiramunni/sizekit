@@ -41,3 +41,8 @@ QA: 52/52 headless jsdom assertions, `node --check` clean, zero uncaught errors.
 ## Licence
 
 MIT — see `LICENSE`.
+
+
+
+
+Built as a single self-contained HTML file; open index.html and it just works.
