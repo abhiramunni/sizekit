@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SizeKit — Shoes &amp; Clothes That Actually Fit</title>
+<meta name="description" content="Convert shoe sizes (India/UK, US, EU, cm), find shirt, jeans, kids and ring sizes, and keep a family size book. Free, no signup, works offline after first load.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1d12;--muted:#7a6552;--bronze:#a9712f;--amber:#d99a3d;--terra:#b4552d;--gold:#c9a24b;--card:#fffaf0;--line:#e3d2b8;--shadow:0 18px 45px rgba(80,50,15,.16);--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#241407,#3d2110 55%,#5a3312);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s,visibility .6s;cursor:pointer}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.tapeRoll{width:min(520px,86vw);height:34px;background:repeating-linear-gradient(90deg,#f6e3bb 0 46px,#e8cf9c 46px 48px);border-radius:6px;position:relative;overflow:hidden;animation:unroll 2.2s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tapeRoll::after{content:"1        2        3        4        5        6        7        8        9        10";position:absolute;inset:6px 0;color:#8a6428;font-weight:700;font-size:13px;letter-spacing:2px;white-space:nowrap}
+@keyframes unroll{from{transform:scaleX(.08);transform-origin:left}to{transform:scaleX(1)}}
+#introTitle{font-size:clamp(52px,11vw,96px);font-weight:900;letter-spacing:-1px}
+#introTitle span{display:inline-block;animation:rise .8s both}
+@keyframes rise{from{opacity:0;transform:translateY(34px) rotate(3deg)}to{opacity:1;transform:none}}
+#intro p{color:#ecd9b8;max-width:520px}
+.introBar{width:min(320px,70vw);height:6px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 2.6s linear both}
+@keyframes fill{to{width:100%}}
+.skipHint{font-size:13px;color:#cbb086}
+/* tape rail layout */
+.tapeRail{position:fixed;left:0;top:0;bottom:0;width:44px;z-index:40;background:linear-gradient(180deg,#f6e3bb,#ecd3a0);border-right:2px solid #d9bd83;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.tapeRail a{writing-mode:vertical-rl;text-decoration:none;color:#6d4c1d;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:10px 6px;border-radius:8px}
+.tapeRail a:hover{background:rgba(169,113,47,.16)}
+.tapeRail .ticks{flex:1;width:18px;background:repeating-linear-gradient(180deg,#a9712f 0 2px,transparent 2px 26px);opacity:.45}
+main{margin-left:44px}
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(250,243,231,.86);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,44px)}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:26px}.logo em{color:var(--terra);font-style:normal}
+header nav{display:flex;gap:18px}header nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+@media(max-width:760px){header nav{display:none}.tapeRail{width:34px}main{margin-left:34px}}
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;overflow:hidden}
+.heroImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 24s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,1%)}}
+.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,20,7,.12),rgba(36,20,7,.78) 82%)}
+.heroInner{position:relative;color:#fff8ec;padding:clamp(24px,5vw,64px);max-width:980px}
+.kicker{text-transform:uppercase;letter-spacing:3px;font-weight:800;font-size:12px;color:#f2c979}
+.hero h1{font-size:clamp(42px,7.5vw,82px);line-height:.98;font-weight:900;margin:12px 0}
+.hero p{font-size:clamp(16px,2vw,20px);max-width:640px;color:#f7e8cf}
+.statRow{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.stat{background:rgba(255,250,240,.14);border:1px solid rgba(255,240,210,.35);backdrop-filter:blur(10px);border-radius:16px;padding:12px 18px;min-width:128px}
+.stat b{font-family:Fraunces,serif;font-size:30px;display:block;line-height:1}
+.stat span{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#f2dcb4}
+section{padding:clamp(42px,6vw,84px) clamp(16px,4vw,56px);max-width:1240px;margin:auto}
+.secHead{max-width:720px;margin-bottom:28px}
+.secHead h2{font-size:clamp(30px,4.5vw,48px);line-height:1.05;margin:8px 0}
+.secHead p{color:var(--muted)}
+.help{background:#fff3d9;border:1px dashed var(--gold);border-radius:14px;padding:12px 16px;font-size:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(18px,3vw,30px)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font-weight:700;color:var(--muted);transition:.2s}
+.chip.on{background:var(--ink);color:#ffe9c4;border-color:var(--ink)}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+select,input[type=text],input[type=number]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--terra);height:34px}
+.bigVal{font-family:Fraunces,serif;font-size:44px;font-weight:900;color:var(--terra);line-height:1}
+.resultGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px}
+.result{background:linear-gradient(160deg,#fff8ea,#f6e7c9);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.result b{font-family:Fraunces,serif;font-size:34px;display:block}
+.result span{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+tr.hl td{background:#fbe8c3;font-weight:800}
+tr{cursor:pointer}tbody tr:hover td{background:#fdf0d8}
+.btn{background:var(--terra);color:#fff;border:0;border-radius:99px;padding:12px 22px;font-weight:800;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(180,85,45,.35)}
+.btn.ghost{background:transparent;color:var(--terra);border:1.5px solid var(--terra)}
+.btn.small{padding:8px 14px;font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.guide{transition:.25s}.guide:hover{transform:translateY(-5px)}
+.guide .num{font-family:Fraunces,serif;font-size:38px;color:var(--amber);font-weight:900}
+.guide h3{font-size:21px;margin:4px 0 8px}.guide p{color:var(--muted);font-size:14.5px}
+.person{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.person h3{font-size:22px}.person .sizes{color:var(--muted);font-size:14px}
+.tag{display:inline-block;background:#f3e2c2;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin:3px 3px 0 0}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.flatBand{position:relative;border-radius:28px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end}
+.flatImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+.flatBand .inner{position:relative;background:linear-gradient(180deg,transparent,rgba(36,20,7,.82));color:#fff8ec;padding:70px 30px 28px;width:100%}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--terra);flex:none;margin-top:2px}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:12px;background:var(--paper2);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .5s}
+footer{background:#241407;color:#e9d5ae;padding:44px clamp(16px,4vw,56px);margin-left:44px}
+@media(max-width:760px){footer{margin-left:34px}}
+footer h2{color:#fff8ec;margin-bottom:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#ffe9c4;padding:13px 22px;border-radius:99px;font-weight:700;z-index:80;transition:.35s;box-shadow:var(--shadow)}
+.toast.show{transform:translate(-50%,0)}
+#coach{position:fixed;inset:auto 18px 18px auto;z-index:70;max-width:340px;background:var(--card);border:1px solid var(--gold);border-radius:20px;box-shadow:var(--shadow);padding:20px;display:none}
+#coach.show{display:block;animation:pop .4s both}
+#coach h3{margin-bottom:6px}#coach p{color:var(--muted);font-size:14px}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <div class="tapeRoll"></div>
+  <div id="introTitle" aria-label="SizeKit"></div>
+  <p>India, US, EU or centimetres — one honest measurement, every size you need.</p>
+  <div class="introBar"><i></i></div>
+  <div class="skipHint">Tap anywhere to skip</div>
+</div>
+
+<nav class="tapeRail" aria-label="Sections">
+  <a href="#shoes">Shoes</a><a href="#clothes">Clothes</a><a href="#kids">Kids</a><a href="#ring">Ring</a><a href="#book">Size book</a>
+  <div class="ticks"></div>
+</nav>
+
+<main>
+<header>
+  <div class="logo">Size<em>Kit</em></div>
+  <nav><a href="#shoes">Shoes</a><a href="#clothes">Clothes</a><a href="#kids">Kids</a><a href="#ring">Ring</a><a href="#book">Family book</a><a href="#guides">Guides</a></nav>
+</header>
+
+<div class="hero">
+  <img class="heroImg" src="sizekit-hero.webp" alt="Leather shoes, folded linen shirts and a measuring tape in a warm tailor shop" onerror="this.style.display='none'">
+  <div class="heroShade"></div>
+  <div class="heroInner">
+    <div class="kicker">Measure once · Order right</div>
+    <h1>Order the size that fits, first time.</h1>
+    <p>No more returns because a US 9 was not your India 9. Convert shoes, shirts, jeans, kids' clothes and rings — then save your whole family's sizes in one little book.</p>
+    <div class="statRow">
+      <div class="stat"><b id="statShoe">UK 8</b><span>Your shoe size</span></div>
+      <div class="stat"><b id="statShirt">M</b><span>Your shirt size</span></div>
+      <div class="stat"><b id="statPeople">3</b><span>People in book</span></div>
+      <div class="stat"><b>0</b><span>Signups needed</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="shoes" class="reveal">
+  <div class="secHead"><div class="kicker" style="color:var(--terra)">01 · Shoes</div>
+  <h2>One foot, four numbers.</h2>
+  <p>India follows UK sizing. Pick who the shoes are for, tell us the size you know, and read the rest off the tape.</p></div>
+  <div class="split">
+    <div class="card">
+      <div class="chips" id="shoeWho">
+        <button class="chip on" data-who="men">Men</button>
+        <button class="chip" data-who="women">Women</button>
+        <button class="chip" data-who="kids">Kids</button>
+      </div>
+      <label for="shoeSystem">I know my size in…</label>
+      <select id="shoeSystem">
+        <option value="0">India / UK</option><option value="1">US</option>
+        <option value="2">EU (Europe)</option><option value="3">Foot length (cm)</option>
+      </select>
+      <label for="shoeRange">Size <span style="color:var(--muted);font-weight:500">(slide to yours)</span></label>
+      <div class="bigVal" id="shoeVal">8</div>
+      <input type="range" id="shoeRange" min="0" max="7" step="1" value="3" aria-label="Shoe size">
+      <div class="help"><strong>Plain words:</strong> <span id="shoePlain"></span></div>
+      <button class="btn small" id="copyShoe">Copy my shoe sizes</button>
+    </div>
+    <div>
+      <div class="resultGrid" id="shoeResults"></div>
+      <div class="card" style="margin-top:18px;padding:10px 18px">
+        <table aria-label="Shoe size chart"><thead><tr><th>India / UK</th><th>US</th><th>EU</th><th>Foot cm</th></tr></thead>
+        <tbody id="shoeTable"></tbody></table>
+        <p style="font-size:12.5px;color:var(--muted);padding:10px 4px">Tap any row to use it. Charts are indicative — brands differ by up to half a size, so check the brand's own chart for costly shoes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="clothes" class="reveal">
+  <div class="secHead"><div class="kicker" style="color:var(--terra)">02 · Clothes</div>
+  <h2>Chest and waist in, letter size out.</h2>
+  <p>Slide to your measurement in inches. Between sizes? For shirts pick the bigger one — shoulders forgive nothing.</p></div>
+  <div class="grid3">
+    <div class="card">
+      <h3 class="serif" style="font-size:24px">Men's shirt / T-shirt</h3>
+      <label for="chestRange">Chest (inches)</label>
+      <div class="bigVal" id="chestVal">40"</div>
+      <input type="range" id="chestRange" min="32" max="52" step="1" value="40">
+      <div class="resultGrid"><div class="result"><b id="shirtSize">M</b><span>Letter size</span></div>
+      <div class="result"><b id="shirtNum">40</b><span>Number size</span></div></div>
+      <div class="help" id="shirtPlain"></div>
+    </div>
+    <div class="card">
+      <h3 class="serif" style="font-size:24px">Women's top / kurti</h3>
+      <label for="bustRange">Bust (inches)</label>
+      <div class="bigVal" id="bustVal">36"</div>
+      <input type="range" id="bustRange" min="28" max="48" step="1" value="36">
+      <div class="resultGrid"><div class="result"><b id="topSize">M</b><span>Letter size</span></div>
+      <div class="result"><b id="topNum">36</b><span>Kurti number</span></div></div>
+      <div class="help" id="topPlain"></div>
+    </div>
+    <div class="card">
+      <h3 class="serif" style="font-size:24px">Jeans &amp; trousers</h3>
+      <label for="waistRange">Waist (inches, where the belt sits)</label>
+      <div class="bigVal" id="waistVal">32"</div>
+      <input type="range" id="waistRange" min="24" max="46" step="1" value="32">
+      <div class="resultGrid"><div class="result"><b id="jeansSize">32</b><span>Jeans size</span></div>
+      <div class="result"><b id="beltSize">34</b><span>Belt to buy</span></div></div>
+      <div class="help">Buy a belt 2 inches longer than your waist, so the pin lands in the middle hole.</div>
+    </div>
+  </div>
+</section>
+
+<section id="kids" class="reveal">
+  <div class="split">
+    <div>
+      <div class="secHead"><div class="kicker" style="color:var(--terra)">03 · Kids</div>
+      <h2>Height is the honest size.</h2>
+      <p>Age labels lie — children grow at their own speed. Measure height against a wall, then read the size.</p></div>
+      <div class="card">
+        <label for="kidRange">Child's height (cm)</label>
+        <div class="bigVal" id="kidVal">116 cm</div>
+        <input type="range" id="kidRange" min="80" max="158" step="1" value="116">
+        <div class="resultGrid">
+          <div class="result"><b id="kidSize">6Y</b><span>Buy this size</span></div>
+          <div class="result"><b id="kidNext">7Y</b><span>Grows into</span></div>
+        </div>
+        <div class="help" id="kidPlain"></div>
+      </div>
+    </div>
+    <div class="flatBand">
+      <img class="flatImg" src="sizekit-flatlay.webp" alt="Folded clothes, a measuring tape, wooden ruler and leather belt" onerror="this.style.display='none'">
+      <div class="inner"><h3 class="serif" style="font-size:30px">The two-finger rule</h3>
+      <p>For kids' shoes, leave a thumb's width (about 1 cm) between the longest toe and the shoe's end. Feet grow; toes should never pay for it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ring" class="reveal">
+  <div class="secHead"><div class="kicker" style="color:var(--terra)">04 · Rings</div>
+  <h2>A ring that fits, secretly measured.</h2>
+  <p>Measure the inside diameter of a ring that already fits, in millimetres. No ring handy? Wrap a paper strip round the finger and measure its length — that is the circumference.</p></div>
+  <div class="split">
+    <div class="card">
+      <label for="ringRange">Inside diameter (mm)</label>
+      <div class="bigVal" id="ringVal">16.5 mm</div>
+      <input type="range" id="ringRange" min="13.5" max="22" step="0.1" value="16.5">
+      <label for="circInput">…or finger circumference (mm)</label>
+      <input type="number" id="circInput" min="42" max="70" step="0.5" value="51.8">
+      <div class="help">Measure in the evening — fingers are slightly larger then, and a ring sized to the evening fits all day.</div>
+    </div>
+    <div class="resultGrid" style="align-content:start">
+      <div class="result"><b id="ringIN">12</b><span>Indian size</span></div>
+      <div class="result"><b id="ringUS">6</b><span>US size</span></div>
+      <div class="result"><b id="ringCirc">51.8</b><span>Circumference mm</span></div>
+      <div class="result"><b id="ringDia">16.5</b><span>Diameter mm</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="book" class="reveal">
+  <div class="secHead"><div class="kicker" style="color:var(--terra)">05 · Family size book</div>
+  <h2>Everyone's sizes, one page.</h2>
+  <p>Save each person once. Next birthday, festival or sale, you order without the guessing phone call. Saved only on this device.</p></div>
+  <div class="grid3" id="peopleGrid"></div>
+  <div class="card" style="margin-top:20px">
+    <h3 class="serif" style="font-size:24px">Add a person</h3>
+    <div class="formGrid">
+      <div><label for="pName">Name</label><input type="text" id="pName" placeholder="e.g. Amma" maxlength="30"></div>
+      <div><label for="pShoe">Shoe (India/UK)</label><input type="text" id="pShoe" placeholder="e.g. 6" maxlength="8"></div>
+      <div><label for="pShirt">Shirt / top</label><input type="text" id="pShirt" placeholder="e.g. M" maxlength="8"></div>
+      <div><label for="pWaist">Waist / bottom</label><input type="text" id="pWaist" placeholder="e.g. 32" maxlength="8"></div>
+      <div><label for="pNote">Note</label><input type="text" id="pNote" placeholder="e.g. wide feet" maxlength="40"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <button class="btn" id="addPerson">Add to book</button>
+      <button class="btn ghost" id="copyBook">Copy whole book</button>
+      <button class="btn ghost" id="removeSamples">Remove samples</button>
+      <button class="btn ghost" id="eraseAll">Erase everything</button>
+    </div>
+  </div>
+</section>
+
+<section id="checklist" class="reveal">
+  <div class="split">
+    <div class="card">
+      <h3 class="serif" style="font-size:26px">Before you press “order”</h3>
+      <p style="color:var(--muted);font-size:14px">Five checks that prevent most returns.</p>
+      <div class="progress"><i id="checkBar" style="width:0%"></i></div>
+      <div id="checkList"></div>
+      <div class="help" id="checkPlain">Tick them off as you check.</div>
+    </div>
+    <div>
+      <div class="secHead"><div class="kicker" style="color:var(--terra)">06 · Guides</div>
+      <h2>Measure like a tailor.</h2><p>Six small skills, two minutes each.</p></div>
+      <div class="grid3" id="guideGrid" style="grid-template-columns:1fr 1fr"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <h2 class="serif">SizeKit</h2>
+  <p>Free forever, no signup, nothing leaves your device. Sizes are indicative conversions — when a brand publishes its own chart, the brand wins.</p>
+  <p style="margin-top:12px;font-size:13px">Made for easier shopping, fewer returns, and gifts that fit.</p>
+</footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="kicker" style="color:var(--terra)" id="coachStep">Step 1 of 3</div>
+  <h3 class="serif" id="coachTitle"></h3><p id="coachText"></p>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn small" id="coachNext">Next</button>
+    <button class="btn ghost small" id="coachSkip">Skip tour</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
+/* data: [indiaUK, US, EU, footCm] */
+var SHOES={
+ men:[[5,6,38,24.0],[6,7,39,24.6],[7,8,40.5,25.4],[8,9,42,26.2],[9,10,43,27.0],[10,11,44.5,27.8],[11,12,46,28.6],[12,13,47,29.4]],
+ women:[[3,5,35.5,22.4],[4,6,37,23.2],[5,7,38,24.0],[6,8,39,24.6],[7,9,40.5,25.4],[8,10,42,26.2],[9,11,43,27.0]],
+ kids:[[8,9,26,16.5],[9,10,27,17.3],[10,11,28,18.1],[11,12,29,18.9],[12,13,31,19.7],[13,1,32,20.5],[1,2,33,21.3],[2,3,34,22.1]]
+};
+var GUIDES=[
+ ["Measure feet at night","Feet swell through the day. Measure in the evening, standing, heel against a wall, mark the longest toe. That length in cm is the truest size there is."],
+ ["Chest, not shoulders","Wrap the tape under the arms, round the fullest part of the chest, snug but not tight. Breathe out normally. That number picks your shirt."],
+ ["Waist where the belt sits","Not the navel, not the hips — where your trousers actually rest. Jeans size is that number in inches; belts are bought 2 inches longer."],
+ ["Kids: height over age","A tall 5-year-old wears 7Y. Height in cm maps to size far better than birthday maths, and buying one size up is fine for everything except shoes."],
+ ["Ring in secret","Borrow a ring that fits, measure its inside diameter, or trace its inner circle on paper and measure the circle. Evening fingers give the honest size."],
+ ["Between sizes?","Shoes and shirts: go bigger. Jeans with stretch: go smaller, they relax. Kurtis: match the bust number and let the cut do the rest."]
+];
+var CHECKS=["I measured, I did not guess from memory","I checked this brand's own size chart","For shoes, I left about 1 cm of toe room","Between sizes, I picked the bigger one (shoes & shirts)","I read the return window, just in case"];
+var KEY="sizekit_v1";
+var seed={who:"men",row:3,system:0,chest:40,bust:36,waist:32,kid:116,ring:16.5,checks:[false,false,false,false,false],samples:true,
+ people:[{name:"Me (sample)",shoe:"8",shirt:"M",waist:"32",note:"regular fit"},{name:"Amma (sample)",shoe:"6",shirt:"L",waist:"—",note:"soft soles please"},{name:"Little cousin (sample)",shoe:"11",shirt:"6Y",waist:"—",note:"growing fast"}]};
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch(e){S=JSON.parse(JSON.stringify(seed))}
+if(!S.people)S=JSON.parse(JSON.stringify(seed));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(msg)},function(){toast(t)})}
+  else toast(t);
+}
+/* pure helpers (also used by QA) */
+function shirtFor(chest){if(chest<=36)return"XS";if(chest<=38)return"S";if(chest<=40)return"M";if(chest<=42)return"L";if(chest<=44)return"XL";if(chest<=46)return"XXL";return"3XL"}
+function topFor(bust){if(bust<=32)return"XS";if(bust<=34)return"S";if(bust<=36)return"M";if(bust<=38)return"L";if(bust<=40)return"XL";if(bust<=42)return"XXL";return"3XL"}
+function kidFor(cm){var t=[[86,"1-2Y"],[92,"2Y"],[98,"3Y"],[104,"4Y"],[110,"5Y"],[116,"6Y"],[122,"7Y"],[128,"8Y"],[134,"9Y"],[140,"10Y"],[146,"11Y"],[152,"12Y"],[999,"13Y+"]];
+ for(var i=0;i<t.length;i++){if(cm<=t[i][0])return[size=t[i][1],next=t[Math.min(i+1,t.length-1)][1]]}return["13Y+","13Y+"]}
+var size,next;
+function ringIN(d){return Math.max(1,Math.round((d-14.8)/0.41)+8)}
+function ringUS(d){return Math.round(((d-11.63)/0.8128)*2)/2}
+function shoeRow(who,i){return SHOES[who][Math.max(0,Math.min(i,SHOES[who].length-1))]}
+function nearestRow(who,col,val){var best=0,bd=1e9;SHOES[who].forEach(function(r,i){var d=Math.abs(r[col]-val);if(d<bd){bd=d;best=i}});return best}
+
+/* intro */
+var title="SizeKit";$("#introTitle").innerHTML=title.split("").map(function(c,i){return '<span style="animation-delay:'+(i*0.09)+'s">'+c+"</span>"}).join("");
+var seen=false;try{seen=!!localStorage.getItem(KEY+"_seen")}catch(e){}
+var introTimer=setTimeout(hideIntro,seen?1400:3000);
+function hideIntro(){$("#intro").classList.add("hide");clearTimeout(introTimer);
+ try{localStorage.setItem(KEY+"_seen","1")}catch(e){}
+ if(!seen)setTimeout(showCoach,500);}
+$("#intro").addEventListener("click",hideIntro);
+$("#intro").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")hideIntro()});
+
+/* coach */
+var coachI=0,COACH=[["Start with shoes","Pick Men, Women or Kids, slide to the size you know, and read India, US, EU and centimetres together."],
+ ["Then clothes & kids","Chest, waist and height sliders turn measurements into the letter or number on the tag."],
+ ["Save the family","Add everyone to the size book once — gifts and sales get easy forever after."]];
+function showCoach(){$("#coach").classList.add("show");renderCoach()}
+function renderCoach(){$("#coachStep").textContent="Step "+(coachI+1)+" of 3";$("#coachTitle").textContent=COACH[coachI][0];$("#coachText").textContent=COACH[coachI][1];$("#coachNext").textContent=coachI===2?"Start measuring":"Next"}
+$("#coachNext").addEventListener("click",function(){if(coachI<2){coachI++;renderCoach()}else $("#coach").classList.remove("show")});
+$("#coachSkip").addEventListener("click",function(){$("#coach").classList.remove("show")});
+
+/* shoes */
+function renderShoes(){
+ $$("#shoeWho .chip").forEach(function(c){c.classList.toggle("on",c.dataset.who===S.who)});
+ $("#shoeSystem").value=String(S.system);
+ var rows=SHOES[S.who];S.row=Math.max(0,Math.min(S.row,rows.length-1));
+ var r=rows[S.row],range=$("#shoeRange");
+ range.max=rows.length-1;range.value=S.row;
+ var sysNames=["India / UK","US","EU","cm"];
+ $("#shoeVal").textContent=(S.system===3?r[3].toFixed(1):r[S.system])+" "+(S.system===3?"cm":sysNames[S.system]);
+ var labels=["India / UK","US","EU","Foot length"];
+ $("#shoeResults").innerHTML=r.map(function(v,i){
+   return '<div class="result" style="animation-delay:'+(i*0.06)+'s"><b>'+(i===3?v.toFixed(1):v)+'</b><span>'+labels[i]+(i===3?" cm":"")+"</span></div>"}).join("");
+ $("#shoePlain").textContent="A "+S.who+" India/UK "+r[0]+" is US "+r[1]+", EU "+r[2]+", for a foot about "+r[3].toFixed(1)+" cm long. Online listings from the US use the US number — that is where most returns are born.";
+ $("#shoeTable").innerHTML=rows.map(function(row,i){
+   return '<tr data-row="'+i+'" class="'+(i===S.row?"hl":"")+'"><td>'+row[0]+"</td><td>"+row[1]+"</td><td>"+row[2]+"</td><td>"+row[3].toFixed(1)+"</td></tr>"}).join("");
+ $$("#shoeTable tr").forEach(function(tr){tr.addEventListener("click",function(){S.row=+tr.dataset.row;save();renderShoes()})});
+ $("#statShoe").textContent="UK "+r[0];
+}
+$$("#shoeWho .chip").forEach(function(c){c.addEventListener("click",function(){S.who=c.dataset.who;S.row=Math.min(S.row,SHOES[S.who].length-1);save();renderShoes()})});
+$("#shoeSystem").addEventListener("change",function(){S.system=+this.value;save();renderShoes()});
+$("#shoeRange").addEventListener("input",function(){S.row=+this.value;save();renderShoes()});
+$("#copyShoe").addEventListener("click",function(){var r=shoeRow(S.who,S.row);
+ copyText("My shoe size ("+S.who+"): India/UK "+r[0]+", US "+r[1]+", EU "+r[2]+", foot "+r[3].toFixed(1)+" cm","Shoe sizes copied")});
+
+/* clothes */
+function renderClothes(){
+ $("#chestRange").value=S.chest;$("#chestVal").textContent=S.chest+'"';
+ $("#shirtSize").textContent=shirtFor(S.chest);$("#shirtNum").textContent=S.chest;
+ $("#statShirt").textContent=shirtFor(S.chest);
+ $("#shirtPlain").textContent="A "+S.chest+'" chest wears '+shirtFor(S.chest)+". Slim-fit brands cut one size tighter — if you like room, take the next letter up.";
+ $("#bustRange").value=S.bust;$("#bustVal").textContent=S.bust+'"';
+ $("#topSize").textContent=topFor(S.bust);$("#topNum").textContent=S.bust;
+ $("#topPlain").textContent="A "+S.bust+'" bust wears '+topFor(S.bust)+" in tops, and kurti number "+S.bust+" in most Indian labels.";
+ $("#waistRange").value=S.waist;$("#waistVal").textContent=S.waist+'"';
+ $("#jeansSize").textContent=S.waist;$("#beltSize").textContent=S.waist+2;
+}
+[["chestRange","chest"],["bustRange","bust"],["waistRange","waist"]].forEach(function(p){
+ $("#"+p[0]).addEventListener("input",function(){S[p[1]]=+this.value;save();renderClothes()})});
+
+/* kids */
+function renderKid(){
+ $("#kidRange").value=S.kid;$("#kidVal").textContent=S.kid+" cm";
+ var k=kidFor(S.kid);$("#kidSize").textContent=k[0];$("#kidNext").textContent=k[1];
+ $("#kidPlain").textContent="At "+S.kid+" cm, buy "+k[0]+" now. "+k[1]+" is the next size up — fine for T-shirts and pyjamas, too big for shoes.";
+}
+$("#kidRange").addEventListener("input",function(){S.kid=+this.value;save();renderKid()});
+
+/* ring */
+function renderRing(){
+ var d=S.ring;$("#ringRange").value=d;$("#ringVal").textContent=d.toFixed(1)+" mm";
+ $("#ringIN").textContent=ringIN(d);$("#ringUS").textContent=ringUS(d);
+ $("#ringCirc").textContent=(Math.PI*d).toFixed(1);$("#ringDia").textContent=d.toFixed(1);
+ if(document.activeElement!==$("#circInput"))$("#circInput").value=(Math.PI*d).toFixed(1);
+}
+$("#ringRange").addEventListener("input",function(){S.ring=+this.value;save();renderRing()});
+$("#circInput").addEventListener("input",function(){var c=+this.value;if(c>30&&c<90){S.ring=Math.round((c/Math.PI)*10)/10;save();renderRing()}});
+
+/* people */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function renderPeople(){
+ $("#statPeople").textContent=S.people.length;
+ $("#peopleGrid").innerHTML=S.people.length?S.people.map(function(p,i){
+  return '<div class="card person"><div><h3>'+esc(p.name)+'</h3><div class="sizes">'+
+   (p.shoe&&p.shoe!=="—"?'<span class="tag">Shoe UK '+esc(p.shoe)+"</span>":"")+
+   (p.shirt&&p.shirt!=="—"?'<span class="tag">Top '+esc(p.shirt)+"</span>":"")+
+   (p.waist&&p.waist!=="—"?'<span class="tag">Waist '+esc(p.waist)+"</span>":"")+
+   (p.note?'<div style="margin-top:6px">'+esc(p.note)+"</div>":"")+
+   '</div></div><button class="btn ghost small" data-del="'+i+'" aria-label="Remove this person">Remove</button></div>'}).join("")
+  :'<div class="card"><h3 class="serif">The book is empty</h3><p style="color:var(--muted)">Add the first person below — future you says thanks.</p></div>';
+ $$("[data-del]").forEach(function(b){b.addEventListener("click",function(){S.people.splice(+b.dataset.del,1);save();renderPeople();toast("Removed from book")})});
+}
+$("#addPerson").addEventListener("click",function(){
+ var name=$("#pName").value.trim();if(!name){toast("Give the person a name first");$("#pName").focus();return}
+ S.people.push({name:name,shoe:$("#pShoe").value.trim()||"—",shirt:$("#pShirt").value.trim()||"—",waist:$("#pWaist").value.trim()||"—",note:$("#pNote").value.trim()});
+ ["pName","pShoe","pShirt","pWaist","pNote"].forEach(function(id){$("#"+id).value=""});
+ save();renderPeople();toast(name+" added to the size book");
+});
+$("#copyBook").addEventListener("click",function(){
+ copyText("Family size book\n"+S.people.map(function(p){return p.name+": shoe UK "+p.shoe+", top "+p.shirt+", waist "+p.waist+(p.note?" ("+p.note+")":"")}).join("\n"),"Size book copied")});
+$("#removeSamples").addEventListener("click",function(){
+ var before=S.people.length;S.people=S.people.filter(function(p){return p.name.indexOf("(sample)")<0});S.samples=false;save();renderPeople();
+ toast(before===S.people.length?"No samples left":"Samples removed — your people stayed")});
+var eraseArmed=false;
+$("#eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase all";setTimeout(function(){eraseArmed=false;$("#eraseAll").textContent="Erase everything"},3500);return}
+ S=JSON.parse(JSON.stringify(seed));S.people=[];S.samples=false;eraseArmed=false;this.textContent="Erase everything";
+ save();renderAll();toast("Everything erased. Fresh tape, fresh start.")});
+
+/* checklist + guides */
+function renderChecks(){
+ $("#checkList").innerHTML=CHECKS.map(function(c,i){
+  return '<label class="check'+(S.checks[i]?" done":"")+'"><input type="checkbox" data-check="'+i+'"'+(S.checks[i]?" checked":"")+'><span>'+c+"</span></label>"}).join("");
+ $$("[data-check]").forEach(function(cb){cb.addEventListener("change",function(){S.checks[+cb.dataset.check]=cb.checked;save();renderChecks()})});
+ var done=S.checks.filter(Boolean).length;
+ $("#checkBar").style.width=(done/CHECKS.length*100)+"%";
+ $("#checkPlain").textContent=done===CHECKS.length?"All five checked — order with confidence.":done+" of "+CHECKS.length+" checked. "+(done?"Nearly there.":"Tick them off as you check.");
+}
+$("#guideGrid").innerHTML=GUIDES.map(function(g,i){
+ return '<div class="card guide"><div class="num">'+(i+1)+'</div><h3>'+g[0]+"</h3><p>"+g[1]+"</p></div>"}).join("");
+
+function renderAll(){renderShoes();renderClothes();renderKid();renderRing();renderPeople();renderChecks()}
+renderAll();
+
+/* reveal on scroll */
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{threshold:.08});
+ $$(".reveal").forEach(function(el){io.observe(el)});
+}else $$(".reveal").forEach(function(el){el.classList.add("in")});
+
+window.SizeKit={SHOES:SHOES,GUIDES:GUIDES,CHECKS:CHECKS,shirtFor:shirtFor,topFor:topFor,kidFor:kidFor,ringIN:ringIN,ringUS:ringUS,shoeRow:shoeRow,nearestRow:nearestRow,getState:function(){return S}};
+</script>
+</body>
+</html>
